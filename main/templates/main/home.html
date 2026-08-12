@@ -1,0 +1,57 @@
+<!-- main/templates/main/home.html -->
+{% extends 'base.html' %}
+
+{% block title %}Главная{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 mx-auto text-center">
+        <h1 class="display-4 mb-4">
+            <i class="fas fa-network-wired text-primary"></i> Config Generator
+        </h1>
+        <p class="lead">Генерируйте конфигурации для сетевого оборудования</p>
+        
+        {% if user.is_authenticated %}
+        <div class="mt-4">
+            <a href="{% url 'main:config_generate' %}" class="btn btn-success btn-lg">
+                <i class="fas fa-plus-circle"></i> Создать конфигурацию
+            </a>
+            <a href="{% url 'main:config_list' %}" class="btn btn-outline-primary btn-lg ms-2">
+                <i class="fas fa-list"></i> Мои конфиги
+            </a>
+        </div>
+        {% else %}
+        <div class="mt-4">
+            <a href="{% url 'users:login' %}" class="btn btn-primary btn-lg">
+                <i class="fas fa-sign-in-alt"></i> Войти
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row mt-5">
+    <div class="col-12">
+        <h3 class="text-center mb-4">Доступные вендоры</h3>
+        <div class="row justify-content-center">
+            {% for vendor in vendors %}
+            <div class="col-md-3 mb-3">
+                <div class="card text-center shadow-sm">
+                    <div class="card-body">
+                        <i class="fas fa-server fa-3x text-primary mb-2"></i>
+                        <h5>{{ vendor.name }}</h5>
+                        <p class="text-muted small">
+                            {{ vendor.service_types.count }} типов сервисов
+                        </p>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center text-muted">
+                <p>Нет доступных вендоров</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,66 @@
+<!-- main/templates/main/config_detail.html -->
+{% extends 'base.html' %}
+
+{% block title %}Конфигурация #{{ config.id }}{% endblock %}
+
+{% block content %}
+<h2><i class="fas fa-file-alt"></i> Конфигурация #{{ config.id }}</h2>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Информация</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <p><strong>Шаблон:</strong> {{ config.template.name }}</p>
+                        <p><strong>Вендор:</strong> {{ config.template.vendor.name }}</p>
+                        <p><strong>Тип сервиса:</strong> {{ config.template.service_type.name }}</p>
+                    </div>
+                    <div class="col-md-4">
+                        <p><strong>Статус:</strong> 
+                            <span class="badge {% if config.status == 'generated' %}bg-success{% elif config.status == 'error' %}bg-danger{% elif config.status == 'downloaded' %}bg-info{% else %}bg-secondary{% endif %}">
+                                {{ config.get_status_display }}
+                            </span>
+                        </p>
+                        <p><strong>Создана:</strong> {{ config.created_at|date:"d.m.Y H:i" }}</p>
+                        <p><strong>Обновлена:</strong> {{ config.updated_at|date:"d.m.Y H:i" }}</p>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="d-grid gap-2">
+                            {% if config.status == 'generated' or config.status == 'downloaded' %}
+                            <a href="{% url 'main:config_download' config.id %}" class="btn btn-success">
+                                <i class="fas fa-download"></i> Скачать
+                            </a>
+                            {% endif %}
+                            {% if config.status == 'error' or config.status == 'draft' %}
+                            <a href="{% url 'main:config_generate' %}" class="btn btn-warning">
+                                <i class="fas fa-edit"></i> Редактировать
+                            </a>
+                            {% endif %}
+                            <a href="{% url 'main:config_delete' config.id %}" class="btn btn-danger">
+                                <i class="fas fa-trash"></i> Удалить
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card shadow-sm">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="fas fa-code"></i> Конфигурация</h5>
+            </div>
+            <div class="card-body">
+                {% if config.output_config %}
+                <pre class="bg-dark text-light p-3 rounded"><code>{{ config.output_config }}</code></pre>
+                {% else %}
+                <p class="text-muted">Конфигурация еще не сгенерирована или содержит ошибку</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
